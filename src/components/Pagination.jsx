@@ -1,50 +1,27 @@
+import { Pagination as HeroPagination } from "@heroui/react";
+
 export default function Pagination({ page, total, perPage, onChange }) {
   const totalPages = Math.ceil(total / perPage)
   if (totalPages <= 1) return null
 
-  const pages = []
-  const delta = 2
-
-  // Build page range with ellipsis
-  for (let i = 1; i <= totalPages; i++) {
-    if (
-      i === 1 ||
-      i === totalPages ||
-      (i >= page - delta && i <= page + delta)
-    ) {
-      pages.push(i)
-    } else if (pages[pages.length - 1] !== '…') {
-      pages.push('…')
-    }
-  }
-
   return (
-    <div className="pagination">
-      <button
-        className="page-btn"
-        disabled={page === 1}
-        onClick={() => onChange(page - 1)}
-        aria-label="Page précédente"
-      >‹</button>
-
-      {pages.map((p, i) =>
-        p === '…' ? (
-          <span key={`e-${i}`} style={{ padding: '0 4px', color: 'var(--text-muted)', fontSize: '0.8125rem' }}>…</span>
-        ) : (
-          <button
-            key={p}
-            className={`page-btn${p === page ? ' active' : ''}`}
-            onClick={() => onChange(p)}
-          >{p}</button>
-        )
-      )}
-
-      <button
-        className="page-btn"
-        disabled={page === totalPages}
-        onClick={() => onChange(page + 1)}
-        aria-label="Page suivante"
-      >›</button>
+    <div className="flex justify-center py-10">
+      <HeroPagination
+        total={totalPages}
+        initialPage={1}
+        page={page}
+        onChange={onChange}
+        radius="none"
+        showControls
+        variant="bordered"
+        classNames={{
+          wrapper: "gap-1",
+          item: "bg-white border-[#dedad4] text-[#6b6760] font-normal hover:border-[#1e40af] hover:text-[#1e40af] min-w-[32px] h-8",
+          cursor: "bg-[#1e40af] text-white font-medium border-[#1e40af]",
+          next: "bg-white border-[#dedad4] min-w-[32px] h-8",
+          prev: "bg-white border-[#dedad4] min-w-[32px] h-8",
+        }}
+      />
     </div>
   )
 }

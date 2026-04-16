@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, Link } from 'react-router-dom'
+import { Button, Image, Card, CardBody, Chip } from "@heroui/react"
 import { getCountryByCode } from '../services/countriesApi'
 
 function fmt(n) {
@@ -9,14 +10,13 @@ function fmt(n) {
 
 function InfoItem({ label, value }) {
   return (
-    <div className="detail-info-item">
-      <label>{label}</label>
-      <span>{value || '—'}</span>
+    <div className="flex flex-col gap-0.5">
+      <label className="text-[10px] text-[#a09d99] uppercase tracking-wider">{label}</label>
+      <span className="text-sm font-medium text-[#1a1815]">{value || '—'}</span>
     </div>
   )
 }
 
-// Cache border country names to avoid re-fetching
 const borderCache = {}
 
 export default function DetailPage({ favorites, onToggleFav }) {
@@ -40,12 +40,9 @@ export default function DetailPage({ favorites, onToggleFav }) {
       .finally(() => setLoading(false))
   }, [code])
 
-  // Fetch border country codes → names
   useEffect(() => {
     if (!country?.borders?.length) return
-
     const toFetch = country.borders.filter(b => !borderCache[b])
-
     Promise.all(
       toFetch.map(b =>
         getCountryByCode(b)
@@ -59,13 +56,13 @@ export default function DetailPage({ favorites, onToggleFav }) {
     })
   }, [country])
 
-  if (loading) return <div className="container"><div className="spinner" /></div>
+  if (loading) return <div className="container mx-auto px-6 py-20 flex justify-center items-center"><div className="spinner" /></div>
 
   if (error || !country) return (
-    <div className="container">
-      <div className="empty">
-        <div style={{ fontSize: '2rem' }}>⚠️</div>
-        <p>{error || 'Pays introuvable.'}</p>
+    <div className="container mx-auto px-6 py-20">
+      <div className="text-center">
+        <div className="text-4xl mb-4">⚠️</div>
+        <p className="text-[#6b6760]">{error || 'Pays introuvable.'}</p>
       </div>
     </div>
   )
@@ -84,71 +81,72 @@ export default function DetailPage({ favorites, onToggleFav }) {
   const isFav = favorites.includes(country.cca3)
 
   return (
-    <div className="container">
-      <div className="detail-page">
-        <Link to="/" className="detail-back">← Retour</Link>
+    <div className="container mx-auto px-6 py-12">
+      <Button
+        as={Link}
+        to="/"
+        variant="bordered"
+        radius="none"
+        size="sm"
+        className="mb-10 border-[#dedad4] text-[#6b6760] bg-white hover:border-[#1e40af] hover:text-[#1e40af]"
+      >
+        ← Retour
+      </Button>
 
-        <div className="detail-grid">
-          {/* Left: flag */}
-          <div>
-            <img
-              className="detail-flag"
-              src={country.flags?.svg}
-              alt={`Drapeau ${name}`}
-            />
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+        <Image
+          src={country.flags?.svg}
+          alt={`Drapeau ${name}`}
+          radius="none"
+          className="w-full border-1 border-[#dedad4] object-cover aspect-[3/2]"
+        />
+
+        <div className="flex flex-col gap-8">
+          <div className="flex items-center justify-between gap-4">
+            <h1 className="text-3xl font-extrabold uppercase tracking-tighter">{name}</h1>
+            <Button
+              onPress={() => onToggleFav(country.cca3)}
+              variant={isFav ? "solid" : "bordered"}
+              color={isFav ? "danger" : "default"}
+              radius="none"
+              size="sm"
+              className={isFav ? "bg-[#c0392b]" : "border-[#dedad4] text-[#6b6760] bg-white"}
+            >
+              {isFav ? '♥ Favori' : '♡ Ajouter'}
+            </Button>
           </div>
 
-          {/* Right: info */}
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem' }}>
-              <h1 className="detail-name" style={{ margin: 0 }}>{name}</h1>
-              <button
-                id="detail-fav-btn"
-                onClick={() => onToggleFav(country.cca3)}
-                style={{
-                  background: isFav ? 'var(--danger-light)' : 'var(--surface)',
-                  border: `1px solid ${isFav ? 'var(--danger)' : 'var(--border)'}`,
-                  borderRadius: 0,
-                  padding: '0.375rem 0.75rem',
-                  fontSize: '0.875rem',
-                  color: isFav ? 'var(--danger)' : 'var(--text-secondary)',
-                  cursor: 'pointer',
-                  fontFamily: 'var(--font)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.25rem',
-                  flexShrink: 0,
-                }}
-              >
-                {isFav ? '♥ Favori' : '♡ Ajouter'}
-              </button>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-6 gap-x-12">
+            <InfoItem label="Capitale" value={capital} />
+            <InfoItem label="Région" value={region} />
+            <InfoItem label="Sous-région" value={subregion} />
+            <InfoItem label="Population" value={population} />
+            <InfoItem label="Superficie" value={area} />
+            <InfoItem label="Domaine (.tld)" value={tld} />
+            <InfoItem label="Langue(s)" value={languages} />
+            <InfoItem label="Monnaie(s)" value={currencies} />
+          </div>
 
-            <div className="detail-info-grid">
-              <InfoItem label="Capitale" value={capital} />
-              <InfoItem label="Région" value={region} />
-              <InfoItem label="Sous-région" value={subregion} />
-              <InfoItem label="Population" value={population} />
-              <InfoItem label="Superficie" value={area} />
-              <InfoItem label="Domaine (.tld)" value={tld} />
-              <InfoItem label="Langue(s)" value={languages} />
-              <InfoItem label="Monnaie(s)" value={currencies} />
-            </div>
-
-            {/* Borders */}
-            {country.borders?.length > 0 && (
-              <div>
-                <p className="detail-section-title">Pays frontaliers</p>
-                <div className="borders-list">
-                  {country.borders.map(b => (
-                    <Link key={b} to={`/country/${b}`} className="border-tag">
-                      {borderNames[b] ?? b}
-                    </Link>
-                  ))}
-                </div>
+          {country.borders?.length > 0 && (
+            <div className="flex flex-col gap-3">
+              <label className="text-[10px] text-[#a09d99] uppercase tracking-wider">Pays frontaliers</label>
+              <div className="flex flex-wrap gap-2">
+                {country.borders.map(b => (
+                  <Button
+                    key={b}
+                    as={Link}
+                    to={`/country/${b}`}
+                    size="sm"
+                    variant="bordered"
+                    radius="none"
+                    className="border-[#dedad4] text-xs px-3 h-7 min-w-[60px] text-[#6b6760] hover:border-[#1e40af] hover:text-[#1e40af] bg-white"
+                  >
+                    {borderNames[b] ?? b}
+                  </Button>
+                ))}
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

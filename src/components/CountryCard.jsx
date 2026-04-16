@@ -1,10 +1,5 @@
 import { Link } from 'react-router-dom'
-
-function formatPop(n) {
-  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + 'M'
-  if (n >= 1_000) return (n / 1_000).toFixed(0) + 'K'
-  return n?.toString() ?? '—'
-}
+import { Card, CardBody, Image, Button, Badge } from "@heroui/react"
 
 export default function CountryCard({ country, isFavorite, onToggleFav }) {
   const name = country.name?.common ?? '—'
@@ -19,28 +14,40 @@ export default function CountryCard({ country, isFavorite, onToggleFav }) {
   }
 
   return (
-    <Link to={`/country/${code}`} className="card" id={`card-${code}`}>
-      <img
-        className="card__flag"
-        src={country.flags?.svg}
+    <Card
+      as={Link}
+      to={`/country/${code}`}
+      radius="none"
+      shadow="sm"
+      className="border-1 border-[#dedad4] hover:border-[#1e40af] transition-colors"
+      id={`card-${code}`}
+    >
+      <Image
+        removeWrapper
         alt={`Drapeau ${name}`}
-        loading="lazy"
+        className="z-0 w-full h-[150px] object-cover"
+        src={country.flags?.svg}
+        radius="none"
       />
-      <div className="card__body">
-        <div className="card__name" title={name}>{name}</div>
-        <div className="card__capital">{capital}</div>
-        <div className="card__meta">
-          <span className="badge">{region}</span>
-          <button
-            className={`fav-btn${isFavorite ? ' active' : ''}`}
+      <CardBody className="p-4 gap-1">
+        <h4 className="font-bold text-medium truncate" title={name}>{name}</h4>
+        <p className="text-small text-[#6b6760] truncate">{capital}</p>
+        <div className="flex items-center justify-between mt-2">
+           <span className="text-[10px] uppercase tracking-wider border-1 border-[#dedad4] px-2 py-0.5 text-[#a09d99]">
+            {region}
+           </span>
+          <Button
+            isIconOnly
+            size="sm"
+            variant="light"
             onClick={handleFav}
             aria-label={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-            title={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+            className={isFavorite ? "text-[#c0392b]" : "text-[#a09d99]"}
           >
             {isFavorite ? '♥' : '♡'}
-          </button>
+          </Button>
         </div>
-      </div>
-    </Link>
+      </CardBody>
+    </Card>
   )
 }

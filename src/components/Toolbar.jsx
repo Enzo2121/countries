@@ -1,3 +1,5 @@
+import { Input, Select, SelectItem, Button } from "@heroui/react";
+
 const REGIONS = ['Africa', 'Americas', 'Asia', 'Europe', 'Oceania', 'Antarctic']
 
 export default function Toolbar({
@@ -7,59 +9,63 @@ export default function Toolbar({
   showFavOnly, onToggleFavOnly,
 }) {
   return (
-    <div className="toolbar">
-      {/* Search */}
-      <div className="search-box">
-        <input
-          id="search-input"
-          type="text"
-          placeholder="Rechercher un pays…"
-          value={search}
-          onChange={e => onSearch(e.target.value)}
-        />
-        {search && (
-          <button
-            onClick={() => onSearch('')}
-            style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '0.875rem', padding: '0.25rem' }}
-            aria-label="Effacer"
-          >✕</button>
-        )}
-      </div>
+    <div className="flex flex-wrap items-center gap-4 py-6">
+      <Input
+        id="search-input"
+        placeholder="Rechercher un pays…"
+        value={search}
+        onValueChange={onSearch}
+        isClearable
+        radius="none"
+        classNames={{
+          base: "max-w-xs",
+          inputWrapper: "bg-white border-1 border-[#dedad4] group-data-[focus=true]:border-[#1e40af]",
+        }}
+      />
 
-      {/* Region filter */}
-      <select
+      <Select
         id="region-select"
-        className="select"
-        value={region}
-        onChange={e => onRegion(e.target.value)}
+        placeholder="Toutes les régions"
+        selectedKeys={region ? [region] : []}
+        onSelectionChange={(keys) => onRegion(Array.from(keys)[0] || "")}
+        radius="none"
+        className="max-w-[200px]"
+        classNames={{
+          trigger: "bg-white border-1 border-[#dedad4] group-data-[focus=true]:border-[#1e40af]",
+        }}
       >
-        <option value="">Toutes les régions</option>
         {REGIONS.map(r => (
-          <option key={r} value={r}>{r}</option>
+          <SelectItem key={r} value={r}>{r}</SelectItem>
         ))}
-      </select>
+      </Select>
 
-      {/* Sort */}
-      <select
+      <Select
         id="sort-select"
-        className="select"
-        value={sort}
-        onChange={e => onSort(e.target.value)}
+        labelPlacement="outside"
+        selectedKeys={[sort]}
+        onSelectionChange={(keys) => onSort(Array.from(keys)[0])}
+        radius="none"
+        className="max-w-[180px]"
+        classNames={{
+          trigger: "bg-white border-1 border-[#dedad4] group-data-[focus=true]:border-[#1e40af]",
+        }}
       >
-        <option value="name-asc">A → Z</option>
-        <option value="name-desc">Z → A</option>
-        <option value="pop-desc">Population ↓</option>
-        <option value="pop-asc">Population ↑</option>
-      </select>
+        <SelectItem key="name-asc" value="name-asc">A → Z</SelectItem>
+        <SelectItem key="name-desc" value="name-desc">Z → A</SelectItem>
+        <SelectItem key="pop-desc" value="pop-desc">Population ↓</SelectItem>
+        <SelectItem key="pop-asc" value="pop-asc">Population ↑</SelectItem>
+      </Select>
 
-      {/* Favorites only toggle */}
-      <button
+      <Button
         id="fav-only-btn"
-        className={`btn${showFavOnly ? ' btn--active' : ''}`}
-        onClick={onToggleFavOnly}
+        onPress={onToggleFavOnly}
+        variant={showFavOnly ? "solid" : "bordered"}
+        color={showFavOnly ? "primary" : "default"}
+        radius="none"
+        className={showFavOnly ? "" : "border-[#dedad4] text-[#6b6760] bg-white"}
       >
         Favoris uniquement
-      </button>
+      </Button>
     </div>
   )
 }
